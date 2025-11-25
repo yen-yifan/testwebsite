@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>星辰之门 - 天赋测评</title>
+    <style>
+        :root {
+            --primary-color: #4a4e69;
+            --secondary-color: #9a8c98;
+            --accent-color: #c9ada7;
+            --light-color: #f2e9e4;
+            --dark-color: #22223b;
+            --highlight-color: #e0b1cb;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', '微软雅黑', Arial, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: var(--light-color);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(34, 34, 59, 0.8);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--secondary-color);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        
+        .logo-icon {
+            font-size: 40px;
+            margin-right: 15px;
+            color: var(--highlight-color);
+            text-shadow: 0 0 10px rgba(224, 177, 203, 0.7);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            color: var(--highlight-color);
+            text-shadow: 0 0 10px rgba(224, 177, 203, 0.5);
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--accent-color);
+            margin-bottom: 20px;
+        }
+        
+        .intro {
+            text-align: center;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        
+        .question-container {
+            display: none;
+        }
+        
+        .question-container.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .question {
+            background: rgba(74, 78, 105, 0.5);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .question-number {
+            font-size: 1.2rem;
+            color: var(--highlight-color);
+            margin-bottom: 10px;
+        }
+        
+        .question-text {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+        }
+        
+        .options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+        
+        .option {
+            background: rgba(154, 140, 152, 0.3);
+            padding: 12px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .option:hover {
+            background: rgba(154, 140, 152, 0.5);
+            transform: translateY(-2px);
+        }
+        
+        .option.selected {
+            background: rgba(224, 177, 203, 0.3);
+            border: 1px solid var(--highlight-color);
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+        
+        button {
+            background: var(--primary-color);
+            color: var(--light-color);
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        button:hover {
+            background: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+        
+        button:disabled {
+            background: rgba(74, 78, 105, 0.3);
+            color: rgba(242, 233, 228, 0.5);
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .result-container {
+            display: none;
+            text-align: center;
+            animation: fadeIn 1s ease;
+        }
+        
+        .result-title {
+            font-size: 2rem;
+            color: var(--highlight-color);
+            margin-bottom: 20px;
+        }
+        
+        .result-type {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: var(--accent-color);
+        }
+        
+        .result-description {
+            text-align: left;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            background: rgba(74, 78, 105, 0.5);
+            padding: 20px;
+            border-radius: 10px;
+        }
+        
+        .restart-btn {
+            background: var(--highlight-color);
+            color: var(--dark-color);
+            font-weight: bold;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: rgba(74, 78, 105, 0.5);
+            border-radius: 4px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: var(--highlight-color);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 5s infinite;
+        }
+        
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; }
+            50% { opacity: 1; }
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .navigation {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="stars" id="stars"></div>
+    
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">✦</div>
+                <h1>星辰之门</h1>
+            </div>
+            <div class="subtitle">探索你的内在天赋，开启人生新篇章</div>
+        </header>
+        
+        <div class="intro">
+            <p>欢迎来到星辰之门天赋测评系统！</p>
+            <p>本测评包含30道精心设计的问题，将帮助你发现自己的核心天赋与潜能。</p>
+            <p>请根据你的真实情况和第一感觉作答，无需过多思考。</p>
+        </div>
+        
+        <div class="progress-bar">
+            <div class="progress" id="progress"></div>
+        </div>
+        
+        <div id="start-container">
+            <button id="start-btn">开始测评</button>
+        </div>
+        
+        <div class="question-container" id="question-container">
+            <!-- 问题将通过JavaScript动态生成 -->
+        </div>
+        
+        <div class="result-container" id="result-container">
+            <!-- 结果将通过JavaScript动态生成 -->
+        </div>
+    </div>
+
+    <script>
+        // 生成星空背景
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            const starCount = 100;
+            
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.classList.add('star');
+                
+                // 随机位置和大小
+                const size = Math.random() * 3;
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.left = `${Math.random() * 100}%`;
+                star.style.top = `${Math.random() * 100}%`;
+                
+                // 随机动画延迟
+                star.style.animationDelay = `${Math.random() * 5}s`;
+                
+                starsContainer.appendChild(star);
+            }
+        }
+        
+        // 测评题目
+        const questions = [
+            "1. 当面对新任务时，你更倾向于：",
+            "2. 在团队中，你通常扮演的角色是：",
+            "3. 学习新知识时，你更喜欢：",
+            "4. 当遇到问题时，你的第一反应是：",
+            "5. 在空闲时间，你更愿意：",
+            "6. 对于未来的规划，你倾向于：",
+            "7. 当需要做决定时，你通常会：",
+            "8. 在社交场合中，你通常是：",
+            "9. 当你感到压力时，你会：",
+            "10. 对于细节，你的态度是：",
+            "11. 在表达想法时，你更注重：",
+            "12. 当面对挑战时，你的心态是：",
+            "13. 对于规则和流程，你的态度是：",
+            "14. 在团队合作中，你更看重：",
+            "15. 当学习新技能时，你更倾向于：",
+            "16. 对于时间管理，你的做法是：",
+            "17. 当面对批评时，你的反应是：",
+            "18. 在解决问题时，你更依赖：",
+            "19. 对于新环境，你的适应能力：",
+            "20. 在表达情感时，你通常是：",
+            "21. 当需要创新时，你的做法是：",
+            "22. 对于风险，你的态度是：",
+            "23. 在团队中，你更愿意：",
+            "24. 当面对不确定性时，你会：",
+            "25. 对于长期目标，你的做法是：",
+            "26. 在沟通中，你更注重：",
+            "27. 当需要帮助时，你通常会：",
+            "28. 对于失败，你的看法是：",
+            "29. 在决策过程中，你更注重：",
+            "30. 对于个人成长，你的态度是："
+        ];
+        
+        // 选项
+        const options = [
+            ["A. 仔细规划后再行动", "B. 立即开始尝试", "C. 寻求他人建议", "D. 观察他人做法"],
+            ["A. 组织者和领导者", "B. 创意提出者", "C. 协调者和支持者", "D. 执行者和实干家"],
+            ["A. 系统性地学习理论", "B. 通过实践和体验", "C. 与他人讨论交流", "D. 观察和模仿他人"],
+            ["A. 分析问题的根源", "B. 寻找快速解决方案", "C. 寻求他人帮助", "D. 暂时放下问题"],
+            ["A. 阅读或学习新知识", "B. 尝试新活动或冒险", "C. 与朋友聚会交流", "D. 独自思考或冥想"],
+            ["A. 制定详细的长期计划", "B. 保持灵活性，随机应变", "C. 参考他人的建议", "D. 专注于当下，少想未来"],
+            ["A. 收集大量信息后决定", "B. 凭直觉快速决定", "C. 咨询他人意见", "D. 拖延到最后一刻"],
+            ["A. 积极参与和引导话题", "B. 展示自己的独特性", "C. 倾听和支持他人", "D. 观察多于参与"],
+            ["A. 制定计划解决问题", "B. 寻找释放压力的活动", "C. 向朋友倾诉", "D. 独自消化情绪"],
+            ["A. 非常关注，力求完美", "B. 关注大局，忽略细节", "C. 依赖他人检查细节", "D. 选择性关注重要细节"],
+            ["A. 逻辑性和准确性", "B. 创意和独特性", "C. 情感共鸣和连接", "D. 简洁和直接"],
+            ["A. 视为成长的机会", "B. 感到兴奋和刺激", "C. 寻求支持共同面对", "D. 谨慎评估风险"],
+            ["A. 严格遵守", "B. 灵活变通甚至打破", "C. 遵循但可协商", "D. 不太在意规则"],
+            ["A. 目标的达成", "B. 创新的想法", "C. 团队的和谐", "D. 个人的贡献"],
+            ["A. 系统学习理论知识", "B. 在实践中摸索", "C. 向有经验的人学习", "D. 观察他人后模仿"],
+            ["A. 制定详细的时间表", "B. 随性安排，灵活调整", "C. 配合他人的时间", "D. 专注于重要事项"],
+            ["A. 理性分析批评的合理性", "B. 情绪化反应", "C. 寻求他人看法", "D. 自我反思但不表露"],
+            ["A. 逻辑分析和数据", "B. 直觉和灵感", "C. 他人的经验和建议", "D. 个人经验和观察"],
+            ["A. 很快适应并主导", "B. 积极探索新可能性", "C. 需要时间但最终适应", "D. 保持低调观察"],
+            ["A. 直接表达", "B. 通过创意方式表达", "C. 只与亲近的人分享", "D. 很少表达内心情感"],
+            ["A. 研究现有方案并改进", "B. 天马行空自由发挥", "C. 团队头脑风暴", "D. 从不同角度观察问题"],
+            ["A. 谨慎评估，避免风险", "B. 乐于冒险，追求高回报", "C. 咨询他人意见", "D. 跟随大多数人的选择"],
+            ["A. 提出新想法和方向", "B. 激励和鼓舞团队", "C. 协调不同意见", "D. 确保任务按时完成"],
+            ["A. 收集更多信息", "B. 相信直觉做决定", "C. 寻求确定性建议", "D. 等待情况明朗"],
+            ["A. 分解为具体步骤", "B. 保持目标灵活性", "C. 与他人共同制定", "D. 专注于当下行动"],
+            ["A. 信息的准确传达", "B. 表达的创意和吸引力", "C. 情感的共鸣和理解", "D. 简洁高效的交流"],
+            ["A. 自己先尝试解决", "B. 直接寻求专业帮助", "C. 向朋友或同事求助", "D. 观察他人如何解决"],
+            ["A. 学习的机会", "B. 需要避免的挫折", "C. 寻求安慰和支持", "D. 自我反思的契机"],
+            ["A. 数据和事实", "B. 直觉和感觉", "C. 他人的意见和感受", "D. 个人价值观"],
+            ["A. 持续学习和提升", "B. 探索新领域", "C. 通过人际关系成长", "D. 内省和自我认知"]
+        ];
+        
+        // 天赋类型和解析
+        const talentTypes = {
+            "分析型": {
+                description: "你拥有强大的逻辑思维和分析能力，善于处理复杂信息，能够从数据中洞察规律。你的天赋在于系统性思考和问题解决，适合从事需要精密分析和战略规划的工作。",
+                strengths: ["逻辑思维", "分析能力", "系统性思考", "注重细节"],
+                careers: ["数据分析师", "研究员", "策略顾问", "工程师", "财务分析师"]
+            },
+            "创造型": {
+                description: "你拥有丰富的想象力和创造力，善于从不同角度思考问题，能够提出独特的解决方案。你的天赋在于创新思维和艺术表达，适合从事需要创意和想象力的工作。",
+                strengths: ["想象力", "创新思维", "艺术感知", "灵活性"],
+                careers: ["设计师", "艺术家", "作家", "市场营销", "产品经理"]
+            },
+            "社交型": {
+                description: "你拥有出色的沟通能力和同理心，善于理解他人需求，能够建立和谐的人际关系。你的天赋在于人际交往和团队协作，适合从事需要与人打交道的工作。",
+                strengths: ["沟通能力", "同理心", "团队合作", "人际关系"],
+                careers: ["教师", "心理咨询师", "人力资源", "销售", "客户服务"]
+            },
+            "实践型": {
+                description: "你拥有强大的执行能力和务实精神，善于将想法转化为实际行动，能够高效完成任务。你的天赋在于实际操作和问题解决，适合从事需要动手能力和实践技能的工作。",
+                strengths: ["执行力", "务实精神", "动手能力", "效率"],
+                careers: ["技术人员", "工匠", "运动员", "项目经理", "运营管理"]
+            }
+        };
+        
+        // 初始化变量
+        let currentQuestion = 0;
+        let answers = [];
+        let talentScores = {
+            "分析型": 0,
+            "创造型": 0,
+            "社交型": 0,
+            "实践型": 0
+        };
+        
+        // DOM元素
+        const startContainer = document.getElementById('start-container');
+        const questionContainer = document.getElementById('question-container');
+        const resultContainer = document.getElementById('result-container');
+        const progressBar = document.getElementById('progress');
+        const startBtn = document.getElementById('start-btn');
+        
+        // 开始测评
+        startBtn.addEventListener('click', startTest);
+        
+        function startTest() {
+            startContainer.style.display = 'none';
+            questionContainer.classList.add('active');
+            showQuestion(currentQuestion);
+        }
+        
+        // 显示问题
+        function showQuestion(index) {
+            // 更新进度条
+            progressBar.style.width = `${((index + 1) / questions.length) * 100}%`;
+            
+            // 创建问题HTML
+            questionContainer.innerHTML = `
+                <div class="question">
+                    <div class="question-number">问题 ${index + 1}/${questions.length}</div>
+                    <div class="question-text">${questions[index]}</div>
+                    <div class="options">
+                        ${options[index].map((option, i) => `
+                            <div class="option" data-value="${i}">${option}</div>
+                        `).join('')}
+                    </div>
+                </div>
+                <div class="navigation">
+                    <button id="prev-btn" ${index === 0 ? 'disabled' : ''}>上一题</button>
+                    <button id="next-btn" ${index === questions.length - 1 ? '' : 'disabled'}>${index === questions.length - 1 ? '查看结果' : '下一题'}</button>
+                </div>
+            `;
+            
+            // 添加选项点击事件
+            const optionElements = document.querySelectorAll('.option');
+            optionElements.forEach(option => {
+                option.addEventListener('click', function() {
+                    // 移除其他选项的选中状态
+                    optionElements.forEach(opt => opt.classList.remove('selected'));
+                    // 选中当前选项
+                    this.classList.add('selected');
+                    // 启用下一题按钮
+                    document.getElementById('next-btn').disabled = false;
+                    // 保存答案
+                    answers[index] = parseInt(this.getAttribute('data-value'));
+                });
+            });
+            
+            // 添加上一题按钮事件
+            document.getElementById('prev-btn').addEventListener('click', function() {
+                if (currentQuestion > 0) {
+                    currentQuestion--;
+                    showQuestion(currentQuestion);
+                }
+            });
+            
+            // 添加下一题/查看结果按钮事件
+            document.getElementById('next-btn').addEventListener('click', function() {
+                if (index === questions.length - 1) {
+                    calculateResult();
+                } else {
+                    currentQuestion++;
+                    showQuestion(currentQuestion);
+                }
+            });
+        }
+        
+        // 计算结果
+        function calculateResult() {
+            // 根据答案计算各天赋类型的得分
+            answers.forEach((answer, index) => {
+                // 每个问题对应不同的天赋类型倾向
+                // 0:A分析型, 1:B创造型, 2:C社交型, 3:D实践型
+                const typeIndex = answer;
+                const typeKeys = Object.keys(talentScores);
+                talentScores[typeKeys[typeIndex]]++;
+            });
+            
+            // 找出得分最高的天赋类型
+            let maxScore = 0;
+            let dominantTalent = "";
+            
+            for (const [talent, score] of Object.entries(talentScores)) {
+                if (score > maxScore) {
+                    maxScore = score;
+                    dominantTalent = talent;
+                }
+            }
+            
+            // 显示结果
+            showResult(dominantTalent);
+        }
+        
+        // 显示结果
+        function showResult(talent) {
+            questionContainer.classList.remove('active');
+            resultContainer.style.display = 'block';
+            
+            const talentInfo = talentTypes[talent];
+            
+            resultContainer.innerHTML = `
+                <div class="result-title">你的天赋类型是</div>
+                <div class="result-type">${talent}</div>
+                <div class="result-description">
+                    <p>${talentInfo.description}</p>
+                    <p><strong>核心优势：</strong> ${talentInfo.strengths.join('、')}</p>
+                    <p><strong>适合职业：</strong> ${talentInfo.careers.join('、')}</p>
+                </div>
+                <button class="restart-btn" id="restart-btn">重新测评</button>
+            `;
+            
+            // 添加重新测评按钮事件
+            document.getElementById('restart-btn').addEventListener('click', function() {
+                // 重置变量
+                currentQuestion = 0;
+                answers = [];
+                talentScores = {
+                    "分析型": 0,
+                    "创造型": 0,
+                    "社交型": 0,
+                    "实践型": 0
+                };
+                
+                // 重置UI
+                resultContainer.style.display = 'none';
+                startContainer.style.display = 'block';
+                progressBar.style.width = '0%';
+            });
+        }
+        
+        // 初始化
+        createStars();
+    </script>
+</body>
+</html>
